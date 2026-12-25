@@ -14,14 +14,15 @@ def site_links(root, stamp, entries):
         color = '#a6dca1' if status == 'ONLINE' else '#ff805c'
         top = 'DAILY SITE CHECK' if index == 0 else escape(stamp)
         heading = 'x="38" fill="#ff570f"' if index == 0 else 'x="492" text-anchor="end" fill="#b0b0b5"'
-        shape = 'M8 0h522v94H8q-8 0-8-8V8q0-8 8-8' if index == 0 else 'M0 0h522q8 0 8 8v78q0 8-8 8H0'
+        # The shared baseline is y=0, saving a y attribute on both labels.
+        shape = 'M8-72h522v94H8q-8 0-8-8v-78q0-8 8-8' if index == 0 else 'M0-72h522q8 0 8 8v78q0 8-8 8H0'
         alt = escape(f'Visit {host} — {status} at {stamp}')
-        rule = 'M38 41h492' if index == 0 else 'M0 41h492M.5 52v26'
-        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 94" font-family="Menlo,monospace" font-size="16">'
-               f'<title>{alt}</title><path fill="#080809" d="{shape}"/><text {heading} y="29">{top}</text>'
-               f'<path stroke="#2e2e31" d="{rule}"/><text x="38" y="72" fill="#f4f4f2" font-size="22">{host}</text>'
-               f'<text x="448" y="72" text-anchor="end" fill="{color}">{status}</text>'
-               '<path d="m480 70 10-10m-8 0h8v8" fill="none" stroke="#ff570f" stroke-width="1.5"/></svg>').encode()
+        rule = 'M38-31h492' if index == 0 else 'M0-31h492M.5-20V6'
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -72 530 94" font-family="Menlo,monospace" font-size="16">'
+               f'<title>{alt}</title><path fill="#080809" d="{shape}"/><text {heading} y="-43">{top}</text>'
+               f'<path stroke="#2e2e31" d="{rule}"/><text x="38" fill="#f4f4f2" font-size="22">{host}</text>'
+               f'<text x="448" text-anchor="end" fill="{color}">{status}</text>'
+               '<path d="m480-2 10-10m-8 0h8v8" fill="none" stroke="#ff570f" stroke-width="1.5"/></svg>').encode()
         src = f'assets/status-{host}.svg'
         (root / src).write_bytes(svg)
         version = hashlib.sha256(svg).hexdigest()[:16]

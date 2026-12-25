@@ -89,16 +89,17 @@ def count_commits(repos, author, token, end=None):
 def render(values):
     if len(values) != len(WINDOWS) or any(type(v) is not int or v < 0 for v in values):
         raise ValueError('Expected four non-negative commit counts')
-    bars, labels, numbers = [], [], []
+    squares, rules, labels, numbers = [], [], [], []
     for i, ((label, _), value) in enumerate(zip(WINDOWS, values)):
         y = i * 63
-        bars.append(f'<use href="#bar" y="{y}"/>')
+        squares.append(f'M38 {y + 24}h8v8h-8z')
+        rules.append(f'M320 {y + 28}h590')
         labels.append(f'<text x="60" y="{y + 33}">COMMITS / {label}</text>')
-        numbers.append(f'<text x="1022" y="{y + 36}" text-anchor="end">{value}</text>')
+        numbers.append(f'<text x="1022" y="{y + 36}">{value}</text>')
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 244" font-family="Menlo,monospace" role="img" aria-labelledby="title">
 <title id="title">Commits: total {values[0]}, last year {values[1]}, last month {values[2]}, last 24 hours {values[3]}</title>
-<rect width="1060" height="244" rx="8" fill="#080809"/><defs><g id="bar"><path fill="#ff570f" d="M38 24h8v8h-8z"/><path stroke="#2e2e31" d="M320 28h590"/></g></defs>
-{''.join(bars)}<g fill="#b0b0b5" font-size="15" letter-spacing="1">{''.join(labels)}</g><g font-size="24" fill="#f4f4f2">{''.join(numbers)}</g>
+<rect width="1060" height="244" rx="8" fill="#080809"/><path fill="#ff570f" d="{''.join(squares)}"/><path stroke="#2e2e31" d="{''.join(rules)}"/>
+<g fill="#b0b0b5" font-size="15" letter-spacing="1">{''.join(labels)}</g><g font-size="24" fill="#f4f4f2" text-anchor="end">{''.join(numbers)}</g>
 </svg>\n'''
 
 

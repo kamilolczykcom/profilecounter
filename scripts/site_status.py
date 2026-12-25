@@ -45,17 +45,18 @@ def render(states, at):
     stamp = at.astimezone(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
     rows = []
     for i, (host, up) in enumerate(zip(SITES, states)):
-        x = 38 + i * 530
+        x = i * 530
+        position = f' x="{x}"' if x else ''
         label, color = ('ONLINE', '#a6dca1') if up else ('OFFLINE', '#ff805c')
-        rows.append(f'<text x="{x}" font-size="22">{host}</text>'
+        rows.append(f'<text{position} font-size="22">{host}</text>'
                     f'<text x="{x+410}" text-anchor="end" fill="{color}">{label}</text>')
-    # Put the domain/status baseline at zero, so all four labels inherit y=0.
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -72 1060 94" '
+    # Use the first domain's baseline origin as (0,0).
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-38 -72 1060 94" '
             'font-family="Menlo,monospace" font-size="16" fill="#f4f4f2">'
-            '<title>Daily site check</title><rect y="-72" width="1060" height="94" rx="8" fill="#080809"/>'
-            '<text x="38" y="-43" fill="#ff570f">DAILY SITE CHECK</text>'
-            f'<text x="1022" y="-43" text-anchor="end" fill="#b0b0b5">{stamp}</text>'
-            '<path stroke="#2e2e31" d="M38-31h984M530-20V6"/>' + ''.join(rows) + '</svg>')
+            '<title>Daily site check</title><rect x="-38" y="-72" width="1060" height="94" rx="8" fill="#080809"/>'
+            '<text y="-43" fill="#ff570f">DAILY SITE CHECK</text>'
+            f'<text x="984" y="-43" text-anchor="end" fill="#b0b0b5">{stamp}</text>'
+            '<path stroke="#2e2e31" d="M0-31h984M492-20V6"/>' + ''.join(rows) + '</svg>')
 
 
 if __name__ == '__main__':

@@ -60,7 +60,7 @@ class CounterTests(unittest.TestCase):
 
     def test_svg_displays_each_total_once(self):
         root = ET.fromstring(counter.render([345, 123, 45, 6]))
-        totals = [node.text for node in root.findall('.//{*}text[@text-anchor="end"]')]
+        totals = [node.text for node in root.findall('.//{*}g[@text-anchor="end"]/{*}text')]
         self.assertEqual(totals, ['345', '123', '45', '6'])
 
     def test_redirects_are_refused(self):
