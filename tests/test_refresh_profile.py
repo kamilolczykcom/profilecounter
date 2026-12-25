@@ -22,7 +22,11 @@ class RefreshTests(TestCase):
         self.readme.write_text(self.tag)
         refresh(self.root)
         first = self.readme.read_bytes()
-        self.assertIn(b'kamilolczyk.com OFFLINE; loomsix.com ONLINE', first)
+        self.assertIn(b'Visit kamilolczyk.com', first)
+        self.assertLess(first.index(b'href="https://kamilolczyk.com/"'), first.index(b'href="https://loomsix.com/"'))
+        self.assertEqual(first.count(b'width="50%"'), 2)
+        for host, state in [('kamilolczyk.com', 'OFFLINE'), ('loomsix.com', 'ONLINE')]:
+            self.assertIn(state, (self.root / f'assets/status-{host}.svg').read_text())
         self.assertIn(b'alt="Commits: total 12"', first)
         refresh(self.root)
         self.assertEqual(self.readme.read_bytes(), first)
