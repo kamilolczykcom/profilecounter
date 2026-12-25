@@ -16,8 +16,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
       - name: Test counter offline
         run: python3 -m unittest discover -s tests
+
       - name: Generate aggregate counts
         id: count
         continue-on-error: true
@@ -26,14 +28,17 @@ jobs:
           COUNT_AUTHOR: kamilolczykcom
           COUNT_REPOS: ${{ secrets.COUNT_REPOS }}
           COUNT_TOKEN: ${{ secrets.COUNT_TOKEN }}
+
       - name: Check public website availability
         run: python3 scripts/site_status.py
+
       - name: Check out the public profile
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: kamilolczykcom/kamilolczykcom
           path: public-profile
           token: ${{ secrets.PROFILE_PUSH_TOKEN }}
+
       - name: Publish counter and daily website status
         working-directory: public-profile
         env:
@@ -44,13 +49,14 @@ jobs:
           fi
           cp ../assets/site-status.svg assets/site-status.svg
           python3 ../scripts/refresh_profile.py
-          git add -- assets/commit-count.svg assets/site-status.svg README.md
+          git add -- assets/commit-count.svg assets/site-status.svg assets/status-kamilolczyk.com.svg assets/status-loomsix.com.svg README.md
           if ! git diff --cached --quiet; then
             git config user.name 'KO Pulse'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git commit -m 'Update profile counter and daily website status'
             git push
           fi
+
       - name: Report counter failure
         if: steps.count.outcome == 'failure'
         run: exit 1
