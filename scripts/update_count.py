@@ -32,8 +32,12 @@ def owned_repositories(author, token):
         request = Request(f'https://api.github.com/user/repos?{query}', headers={
             'Authorization': f'Bearer {token}', 'Accept': 'application/vnd.github+json',
             'User-Agent': 'ko-profile-counter'})
-        with urlopen(request, timeout=30) as response:
-            batch = json.load(response)
+        try:
+            with urlopen(request, timeout=30) as response:
+                batch = json.load(response)
+        except HTTPError as error:
+            error.close()
+            raise
         repos.extend(item['full_name'] for item in batch
                      if item['owner']['login'].lower() == author.lower())
         if len(batch) < 100:
@@ -63,10 +67,11 @@ def count_commits(repos, author, token, end=None):
                 with urlopen(req, timeout=30) as response:
                     batch = json.load(response)
             except HTTPError as error:
-                # An initialized repository with no commits can return 409.
-                if error.code == 409 and json.load(error).get('message') == 'Git Repository is empty.':
-                    break
-                raise
+                with error:
+                    # Only an explicitly empty repository counts as zero.
+                    if error.code == 409 and json.load(error).get('message') == 'Git Repository is empty.':
+                        break
+                    raise
             for item in batch:
                 if item['sha'] in seen:
                     continue

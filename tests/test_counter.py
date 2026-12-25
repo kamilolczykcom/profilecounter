@@ -44,11 +44,19 @@ class CounterTests(unittest.TestCase):
         error = HTTPError('offline', 409, 'Conflict', {}, response({'message': 'Git Repository is empty.'}))
         with patch.object(counter, 'urlopen', side_effect=error):
             self.assertEqual(counter.count_commits(['a/b'], 'user', 'test'), [0, 0, 0, 0])
+        self.assertTrue(error.closed)
 
     def test_inaccessible_repository_is_not_zero(self):
         error = HTTPError('offline', 403, 'Forbidden', {}, response({}))
         with patch.object(counter, 'urlopen', side_effect=error), self.assertRaises(HTTPError):
             counter.count_commits(['a/b'], 'user', 'test')
+        self.assertTrue(error.closed)
+
+    def test_discovery_closes_http_error(self):
+        error = HTTPError('offline', 403, 'Forbidden', {}, response({}))
+        with patch.object(counter, 'urlopen', side_effect=error), self.assertRaises(HTTPError):
+            counter.owned_repositories('user', 'test')
+        self.assertTrue(error.closed)
 
     def test_svg_displays_each_total_once(self):
         root = ET.fromstring(counter.render([345, 123, 45, 6]))
