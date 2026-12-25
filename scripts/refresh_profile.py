@@ -15,11 +15,11 @@ def site_links(root, stamp, entries):
         top = 'DAILY SITE CHECK' if index == 0 else escape(stamp)
         heading = 'x="38" fill="#ff570f"' if index == 0 else 'x="492" text-anchor="end" fill="#b0b0b5"'
         # The shared baseline is y=0, saving a y attribute on both labels.
-        shape = 'M8-72h522v94H8q-8 0-8-8v-78q0-8 8-8' if index == 0 else 'M0-72h522q8 0 8 8v78q0 8-8 8H0'
+        inset = '' if index == 0 else ' x="6"'  # Two inner margins form a 12-unit gutter.
         alt = escape(f'Visit {host} — {status} at {stamp}')
-        rule = 'M38-31h492' if index == 0 else 'M0-31h492M.5-20V6'
+        rule = 'M38-31h474' if index == 0 else 'M18-31h474'
         svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -72 530 94" font-family="Menlo,monospace" font-size="16">'
-               f'<title>{alt}</title><path fill="#080809" d="{shape}"/><text {heading} y="-43">{top}</text>'
+               f'<title>{alt}</title><rect{inset} y="-72" width="524" height="94" rx="8" fill="#080809"/><text {heading} y="-43">{top}</text>'
                f'<path stroke="#2e2e31" d="{rule}"/><text x="38" fill="#f4f4f2" font-size="22">{host}</text>'
                f'<text x="448" text-anchor="end" fill="{color}">{status}</text>'
                '<path d="m480-2 10-10m-8 0h8v8" fill="none" stroke="#ff570f" stroke-width="1.5"/></svg>').encode()
